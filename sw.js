@@ -1,6 +1,6 @@
 // Service worker: lets the app open offline and be installed to the home screen.
 // Network-first for the app's own files, so new versions show up right away.
-const CACHE = 'workmgr-v6';
+const CACHE = 'workmgr-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

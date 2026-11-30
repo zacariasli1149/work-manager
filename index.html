@@ -138,16 +138,6 @@ main{overflow:auto;padding:24px 32px 56px}
 .group h3 .pill{font-weight:400}
 .group h3 .btn{font-weight:400;color:var(--text)}
 
-/* board: soft columns, white cards */
-.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
-.board .group{margin:0;background:var(--sunk);border-radius:6px;padding:6px}
-.board .group h3{margin:0;padding:8px 8px 10px;font-size:12.5px}
-.board .task{background:var(--panel);border-radius:4px;box-shadow:var(--card);padding:11px 12px;margin-bottom:6px;flex-wrap:wrap}
-.board .task:last-child{margin-bottom:0}
-.board .task:hover{background:var(--hover)}
-.board .task .body{flex:1 1 calc(100% - 40px)}
-.board .task .badge{margin-left:28px}
-
 /* list: rows separated by hairlines */
 .rows{border-top:1px solid var(--line)}
 .task,.link{display:flex;align-items:flex-start;gap:8px 10px}
@@ -351,13 +341,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .badge{font-size:calc(12*var(--u))}
   .group h3{font-size:calc(13*var(--u))}
   .group h3 .btn{flex:none}
-  .board{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
   .check{width:calc(20*var(--u));height:calc(20*var(--u));margin-top:1px}
   .task{column-gap:calc(10*var(--u))}
   .rows .task{flex-wrap:wrap;align-items:flex-start;padding:calc(12*var(--u)) 0}
   .rows .link{padding:calc(12*var(--u)) 0}
-  .rows .task .body,.board .task .body{flex:1 1 calc(100% - 40*var(--u))}
-  .rows .task .badge,.board .task .badge{margin-left:calc(30*var(--u))}
+  .rows .task .body{flex:1 1 calc(100% - 40*var(--u))}
+  .rows .task .badge{margin-left:calc(30*var(--u))}
   .link .fav{width:calc(32*var(--u));height:calc(32*var(--u))}
 
   .wstrip{grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin-bottom:calc(18*var(--u))}
@@ -956,11 +945,10 @@ function renderToday(){
   if (!open.length) return h + `<div class="empty">目前沒有待辦事項。<br><br><button class="btn primary" data-new>＋ 新增待辦</button></div>`;
   const first = open[0], fi = dueInfo(first, T);
   h += `<div class="next" data-edit="${first.id}"><div class="k">現在最該先做的事（Deadline 最近）</div><div class="t">${esc(first.title)}</div><div class="m">${esc(pName(first))} · ${first.due ? 'Deadline ' + mdw(first.due) + ' · ' + fi.text : '未設定 Deadline'}</div></div>`;
-  h += '<div class="board">';
   [['overdue','已逾期 — 最優先處理'],['today','今天是最後一天'],['soon','未來 3 天內到期'],['week','一週內到期'],['later','之後'],['nodue','未設定 Deadline']]
-    .forEach(([k,l]) => { if (g[k].length) h += `<div class="group ${k}"><h3>${l}<span class="pill">${g[k].length}</span></h3>${g[k].map(t=>taskHTML(t,T)).join('')}</div>`; });
-  if (doneToday.length) h += `<div class="group"><h3>今天已完成<span class="pill">${doneToday.length}</span></h3>${doneToday.map(t=>taskHTML(t,T)).join('')}</div>`;
-  return h + '</div>';
+    .forEach(([k,l]) => { if (g[k].length) h += `<div class="group ${k}"><h3>${l}<span class="pill">${g[k].length}</span></h3><div class="rows">${g[k].map(t=>taskHTML(t,T)).join('')}</div></div>`; });
+  if (doneToday.length) h += `<div class="group"><h3>今天已完成<span class="pill">${doneToday.length}</span></h3><div class="rows">${doneToday.map(t=>taskHTML(t,T)).join('')}</div></div>`;
+  return h;
 }
 
 function tasksOn(D){ return filtered().filter(t => startOf(t) <= D && (!isDone(t) || (t.doneAt && t.doneAt >= D))); }
